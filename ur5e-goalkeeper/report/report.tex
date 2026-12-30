@@ -1,0 +1,330 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,array,graphicx,xcolor,fancyhdr,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={EE451 Project 2: Predictive UR5e Goalkeeper},pdfauthor={Omer Kayra Bekar}}
+\definecolor{navy}{HTML}{17324D}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small EE451 | Project 2}
+\fancyhead[R]{\small UR5e goalkeeper}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{nosep,leftmargin=*}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\atan}{\operatorname{atan2}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\Rot}{\operatorname{Rot}}
+\newcommand{\Trans}{\operatorname{Trans}}
+\begin{document}
+{\LARGE\bfseries\color{navy} Predictive Goalkeeping with a UR5e}\par
+{\large Forward kinematics, inverse kinematics and ROS 2 control}\par
+\textbf{Author:} \"Omer Kayra Bekar \hfill \textbf{Date:} 8 November 2026\\
+\textbf{Course:} EE451 Introduction to Robot Control, Project 2
+
+\fbox{\parbox{0.94\linewidth}{\textbf{Validation status.} Offline mathematical checks passed. I successfully built both ROS packages on my ROS 2 Jazzy installation and launched the Gazebo environment and keeper controller. Quantitative save performance and physical contact behaviour remain under evaluation.}}
+
+\section{Task and model interpretation}
+In this project, I present the DH parameters and kinematic map of the supplied UR5e model, formulate its forward and inverse kinematics, and implement a predictive goalkeeper using the supplied \texttt{keeperbot} skeleton. I retain the supplied \texttt{shooterbot} without modification and select the centre of the rigid glove's palm as the controlled task point.
+
+\begin{center}
+\includegraphics[width=.63\linewidth]{supplied_schema.png}\\[-2pt]
+{\small Supplied robot schematic. The simulation URDF is the numerical authority.}
+\end{center}
+The drawing rounds dimensions and includes housing offsets. For simulation, I use the actual joint origins: $d_1=0.1625$, $a_2=-0.425$, $a_3=-0.3922$, $d_4=0.1333$, $d_5=0.0997$ and $d_6=0.0996$ metres. In particular the schematic's 131/138 mm housing dimensions must not be substituted directly for the model's $d_4$. The 138 mm visual offset is not an extra serial joint translation.
+
+\textbf{Frame convention.} ${}^{A}T_B$ maps coordinates in $B$ into $A$, using column vectors. $W$ is the Gazebo world, $B$ is \texttt{base\_link}, $0$ is the internal DH base, $6$ is the flange (\texttt{wrist\_3\_link}), and $H$ is the glove. The model is spawned at $(4,0,0)$ m with zero yaw. Its first joint origin includes a $\pi$ rotation about $z$, so
+\[
+{}^WT_0=\Trans(4,0,0)\Rot_z(\pi),\qquad
+{}^6T_H=\Trans_z(0.01)\Rot_z(\pi).
+\]
+All six joint values are in radians, with the same positive right-hand direction as the simulator. No extra joint angle offsets are introduced.
+
+\clearpage
+\section{DH axes and parameter table}
+I use the \emph{classical} DH convention:
+\[
+{}^{i-1}T_i=A_i=\Rot_z(q_i)\Trans_z(d_i)\Trans_x(a_i)\Rot_x(\alpha_i).
+\]
+Thus $z_{i-1}$ is the positive axis of joint $i$; $x_i$ follows the selected common normal and $y_i=z_i\times x_i$. Negative $a_2,a_3$ result from retaining the model's local $+x$ directions: those links extend along local $-x$ at zero angle.
+\begin{center}
+\begin{minipage}[c]{.35\linewidth}\centering\small
+\begin{tabular}{ccrrc}
+\toprule
+$i$ & $\theta_i$ & $a_i$ [m] & $d_i$ [m] & $\alpha_i$\\\midrule
+1 & $q_1$ & 0 & 0.1625 & $+\pi/2$\\
+2 & $q_2$ & $-0.4250$ & 0 & 0\\
+3 & $q_3$ & $-0.3922$ & 0 & 0\\
+4 & $q_4$ & 0 & 0.1333 & $+\pi/2$\\
+5 & $q_5$ & 0 & 0.0997 & $-\pi/2$\\
+6 & $q_6$ & 0 & 0.0996 & 0\\\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[c]{.64\linewidth}
+\includegraphics[width=\linewidth]{dh_frames.pdf}
+\end{minipage}
+\end{center}
+
+The frame drawing uses $q=(0.4,-1.0,0.7,0.3,0.6,-0.4)$ rad to separate axes visually. The exact zero-angle assignment below removes any ambiguity. Coordinates are expressed in frame 0; every $x_i=(1,0,0)$ at zero. The last $z_6$ is a tool axis, not a seventh joint.
+\begin{center}\small
+\begin{tabular}{cll}
+\toprule
+Frame & Origin $O_i$ at $q=0$ [m] & $z_i$ at $q=0$\\\midrule
+0 & $(0,0,0)$ & $(0,0,1)$\\
+1 & $(0,0,0.1625)$ & $(0,-1,0)$\\
+2 & $(-0.4250,0,0.1625)$ & $(0,-1,0)$\\
+3 & $(-0.8172,0,0.1625)$ & $(0,-1,0)$\\
+4 & $(-0.8172,-0.1333,0.1625)$ & $(0,0,-1)$\\
+5 & $(-0.8172,-0.1333,0.0628)$ & $(0,-1,0)$\\
+6 & $(-0.8172,-0.2329,0.0628)$ & $(0,-1,0)$\\\bottomrule
+\end{tabular}\end{center}
+The zero pose is a mathematical reference, not a requested goalkeeper stance. DH origins need not coincide with visible centres of joint housings.
+
+\clearpage
+\section{Forward kinematics: explicit map}
+I obtain each link transform by multiplying the four elementary transforms:
+\[
+A_i=\begin{bmatrix}
+c_i&-s_i c_{\alpha_i}&s_i s_{\alpha_i}&a_i c_i\\
+s_i&c_i c_{\alpha_i}&-c_i s_{\alpha_i}&a_i s_i\\
+0&s_{\alpha_i}&c_{\alpha_i}&d_i\\0&0&0&1
+\end{bmatrix},\quad c_i=\cos q_i,\quad s_i=\sin q_i.
+\]
+The table therefore supplies every element of all six matrices. For example,
+\[
+A_1=\begin{bmatrix}c_1&0&s_1&0\\s_1&0&-c_1&0\\0&1&0&d_1\\0&0&0&1\end{bmatrix},\qquad
+A_j=\begin{bmatrix}c_j&-s_j&0&a_jc_j\\s_j&c_j&0&a_js_j\\0&0&1&0\\0&0&0&1\end{bmatrix}\ (j=2,3),
+\]
+\[
+A_4=\begin{bmatrix}c_4&0&s_4&0\\s_4&0&-c_4&0\\0&1&0&d_4\\0&0&0&1\end{bmatrix},\quad
+A_5=\begin{bmatrix}c_5&0&-s_5&0\\s_5&0&c_5&0\\0&-1&0&d_5\\0&0&0&1\end{bmatrix},\quad
+A_6=\begin{bmatrix}c_6&-s_6&0&0\\s_6&c_6&0&0\\0&0&1&d_6\\0&0&0&1\end{bmatrix}.
+\]
+Let $b=q_2+q_3+q_4$, $c_b=\cos b$, $s_b=\sin b$, and $c_{23}=\cos(q_2+q_3)$ (similarly $s_{23}$). The requested map is
+\[
+A(q)={}^0T_6=A_1A_2A_3A_4A_5A_6=\begin{bmatrix}R_{06}&p_{06}\\0\ 0\ 0&1\end{bmatrix}.
+\]
+An explicit compact expansion of its translation is
+\begin{align*}
+L &= a_2c_2+a_3c_{23}+d_5s_b-d_6c_bs_5, & M &=d_4+d_6c_5,\\
+p_x &= c_1 L+s_1M, & p_y&=s_1L-c_1M,\\
+p_z &= d_1+a_2s_2+a_3s_{23}-d_5c_b-d_6s_bs_5.
+\end{align*}
+Its rotation can be written without a long six-matrix product as
+\[
+R_{06}=R_z(q_1)R_x(\pi/2)U,
+\]
+\[
+U=\begin{bmatrix}
+c_bc_5c_6-s_bs_6&-c_bc_5s_6-s_bc_6&-c_bs_5\\
+s_bc_5c_6+c_bs_6&-s_bc_5s_6+c_bc_6&-s_bs_5\\
+s_5c_6&-s_5s_6&c_5
+\end{bmatrix}.
+\]
+I include the fixed base and glove transformations in the controller:
+\[
+\boxed{{}^WT_H={}^WT_0\,A(q)\,{}^6T_H.}
+\]
+Consequently $p_H^W=(4,0,0)^\T+R_z(\pi)[p_{06}+0.01R_{06}(0,0,1)^\T]$ and $R_{WH}=R_z(\pi)R_{06}R_z(\pi)$.
+
+\textbf{Numerical check.} For the supplied ready pose
+$q=(0.495,-1.523,-2.441,3.964,-1.075,1.571)$,
+\[
+p_H^W\simeq(3.61010412,\ 0.00025838,\ 0.19991595)^\T\ \mathrm{m}.
+\]
+The palm normal is approximately $(-1,0,0)$ and the fingers point approximately down. Missing the base rotation or glove transform would give a different and incorrect target map.
+
+\clearpage
+\section{Analytical inverse kinematics}
+Given a desired world palm pose ${}^WT_{H,d}$, I first remove the two fixed transforms:
+\[
+T={}^0T_{6,d}=({}^WT_0)^{-1}\,{}^WT_{H,d}\,({}^6T_H)^{-1}.
+\]
+Let $p=T_{1:3,4}$ and $R=T_{1:3,1:3}$. The following regular branches solve all six angles. I use 1-based matrix indices in the equations below.
+
+\textbf{1. Shoulder branches.} Remove the final axial displacement: $p_{05}=p-d_6Re_z$. Projection perpendicular to the shoulder plane gives
+\[
+p_{05,x}\sin q_1-p_{05,y}\cos q_1=d_4.
+\]
+With $r=\sqrt{p_{05,x}^2+p_{05,y}^2}$, $\phi=\atan(p_{05,y},p_{05,x})$, and $\gamma=\arcsin(d_4/r)$,
+\[
+q_1\in\{\phi+\gamma,\ \phi+\pi-\gamma\}.
+\]
+There is no such real shoulder solution if $r<|d_4|$. A tolerance is used only for floating-point roundoff, not to hide an unreachable target.
+
+\textbf{2. Wrist bend and roll.} Since the final $d_6$ contributes $d_6\cos q_5$ in that same projection,
+\[
+C_5=\frac{p_x\sin q_1-p_y\cos q_1-d_4}{d_6},\qquad q_5=\pm\arccos C_5.
+\]
+Reject $|C_5|>1$ beyond numerical tolerance. Set $T_{16}=A_1(q_1)^{-1}T$. The last row of its rotation is
+\[
+[(R_{16})_{31},(R_{16})_{32},(R_{16})_{33}]
+=[s_5c_6,-s_5s_6,c_5].
+\]
+For $\sin q_5\ne0$,
+\[
+q_6=\atan\!\left(-\frac{(R_{16})_{32}}{\sin q_5},\frac{(R_{16})_{31}}{\sin q_5}\right).
+\]
+
+\textbf{3. Planar elbow and shoulder lift.} Strip off the known wrist transforms:
+\[
+T_{14}=T_{16}[A_5(q_5)A_6(q_6)]^{-1}=A_2A_3A_4.
+\]
+Writing its translation as $(x,y,d_4)$ yields
+\[
+x=a_2\cos q_2+a_3\cos(q_2+q_3),\qquad
+y=a_2\sin q_2+a_3\sin(q_2+q_3).
+\]
+Squaring and adding gives $x^2+y^2=a_2^2+a_3^2+2a_2a_3\cos q_3$. Therefore
+\begin{align*}
+C_3&=\frac{x^2+y^2-a_2^2-a_3^2}{2a_2a_3}, &q_3&=\pm\arccos C_3,\\
+q_2&=\atan(y,x)-\atan(a_3\sin q_3,a_2+a_3\cos q_3),\\
+q_4&=\atan((R_{14})_{21},(R_{14})_{11})-q_2-q_3.
+\end{align*}
+Again reject $|C_3|>1$. The negative $a_2,a_3$ are retained in these equations.
+
+There are up to $2\times2\times2=8$ regular branches. Add integer multiples of $2\pi$ only when consistent with joint limits, compare to the current joint state, and verify the full FK residual. At $\sin q_5=0$, wrist angles are coupled and the $q_6$ division is invalid; a seeded numerical solution is used instead. The analytical equations are independently checked in \texttt{tests/verify\_model.py}; the online C++ controller uses the numerical method below for continuity and joint-limit handling.
+
+\clearpage
+\section{Numerical IK and joint command generation}
+For each joint, the forward pass stores $o_{i-1}$ and $z_{i-1}$ in world coordinates before applying $A_i$. For the palm position $p_H$ the geometric Jacobian is
+\[
+J_i=\begin{bmatrix}z_{i-1}\times(p_H-o_{i-1})\\z_{i-1}\end{bmatrix},\qquad
+J=[J_1\ \cdots\ J_6].
+\]
+This Jacobian already includes the glove offset because $p_H$, not $p_6$, appears in its linear part.
+
+The world-frame pose errors are $e_p=p_d-p_H$ and $e_R=\log(R_dR_H^\T)^\vee$. For a relative rotation $E$, $\theta=\arccos((\operatorname{tr}E-1)/2)$ and, away from zero and $\pi$,
+\[
+e_R=\frac{\theta}{2\sin\theta}
+\begin{bmatrix}E_{32}-E_{23}\\E_{13}-E_{31}\\E_{21}-E_{12}\end{bmatrix}.
+\]
+The code uses a small-angle limit near zero and the largest diagonal axis near $\pi$; the latter avoids falsely reporting zero error for a half-turn.
+
+To combine metre and radian errors, let $W=\diag(1,1,1,w,w,w)$, $w=0.25$ m/rad. Define $\widetilde J=WJ$ and $\widetilde e=W[e_p^\T,e_R^\T]^\T$. A damped least-squares increment is
+\[
+\boxed{\Delta q=\widetilde J^\T(\widetilde J\widetilde J^\T+\lambda^2I)^{-1}\widetilde e,\qquad\lambda=0.025.}
+\]
+In the implementation, I solve the $6\times6$ linear system by pivoted elimination rather than explicitly inverting the matrix. Step magnitudes are limited to 0.18 rad, candidate joints are clamped to URDF limits, and a backtracking line search must reduce the weighted residual. At most 160 iterations are used. Acceptance requires
+\[
+\|e_p\|\le0.002\ \mathrm{m},\qquad\|e_R\|\le0.015\ \mathrm{rad}.
+\]
+Seeds are the measured joints, previous accepted target, and three ready-pose variants. This is a local solver with multiple seeds, not a proof of global reachability. Failure never counts as convergence.
+
+\subsection*{Timing and actuator interface}
+The existing controller accepts six joint position commands in the supplied order. The Gazebo position interface produces approximately
+\[
+\dot q=K_a(q_{\mathrm{cmd}}-q),\quad K_a=g f_c,
+\]
+where keeper gain $g=0.01$ and manager update rate $f_c=1000$ Hz give $K_a=10$ s$^{-1}$ \cite{gzcontrol}. This keeper-only gain change is documented; all robot geometries are unchanged.
+
+At 100 Hz, set $v_i^*=\clip(8(q_{i,d}-q_i),-2.6,2.6)$ rad/s. Change the internal commanded velocity by at most $10\Delta t$ rad/s each cycle, then send
+\[
+q_{i,\mathrm{cmd}}=\clip(q_i+v_i/K_a,q_{i,\min},q_{i,\max}).
+\]
+The nominal speed is below the URDF limit $\pi$ rad/s. The limit applies to the constructed command velocity; actual physics response and acceleration still require simulation measurement. Sample-and-hold and the model's actuator approximation are explicitly included in an offline 1000 Hz integration test. This is not torque control.
+
+\clearpage
+\section{Ball prediction and save planning}
+The supplied bridge provides world-frame ball poses at 20 Hz on \texttt{/model/ball/pose}. Because \texttt{geometry\_msgs/Pose} has no header, reception time from the ROS simulation clock is used. Transport delay is consequently a remaining source of error.
+
+For the most recent $N\le5$ samples $(t_k,p_k)$, least squares estimates
+\[
+\bar t=\frac1N\sum t_k,\quad \bar p=\frac1N\sum p_k,\quad
+\hat v=\frac{\sum(t_k-\bar t)(p_k-\bar p)}{\sum(t_k-\bar t)^2},\quad
+\hat p(t)=\bar p+\hat v(t-\bar t).
+\]
+At least three samples over 0.075 s are required. The 3D RMS fit residual must be at most 0.025 m. Time reversal, a long sample gap, teleportation and non-finite values reset or invalidate the estimate. A new \texttt{/ball/spawn\_position} message resets the round. No shooter code is modified.
+
+\textbf{Intercept.} For a palm plane $x_s\in\{3.65,3.75,3.55\}$ m and a forward-moving ball, $\hat v_x>0.08$ m/s,
+\[
+\tau_s=\frac{x_s-\hat p_x(t)}{\hat v_x},\qquad
+p_d=\begin{bmatrix}x_s\\\hat p_y(t)+\hat v_y\tau_s\\\max(0.145,\hat p_z(t)+\hat v_z\tau_s)\end{bmatrix}.
+\]
+This is a local straight-line prediction. It is not a ballistic model; bounces and strong changes in velocity can invalidate it. The palm centre is raised to prevent the downward fingers from penetrating the ground. A ball centre at $z=0.1$ m can still meet the glove because its radius is 0.1 m.
+
+I keep the desired hand rotation fixed:
+\[
+R_d=\begin{bmatrix}0&0&-1\\0&-1&0\\-1&0&0\end{bmatrix}.
+\]
+Its columns mean fingers down ($x_H=-z_W$), lateral direction $y_H=-y_W$, and palm normal toward the shooter ($z_H=-x_W$).
+
+\textbf{Time budget.} Use the conservative earliest contact estimate
+\[
+\tau_c=\frac{x_s-0.01-0.10-\hat p_x(t)}{\hat v_x}.
+\]
+The 0.01 m palm half-thickness and 0.10 m ball radius are included. For $D=\max_i|q_{i,d}-q_i|$, $v_m=2.6$ and $a_m=10$, the rest-to-rest movement estimate is
+\[
+t_m=\begin{cases}2\sqrt{D/a_m},&D\le v_m^2/a_m,\\D/v_m+v_m/a_m,&D>v_m^2/a_m,\end{cases}\qquad
+\tau_c\ge t_m+0.12.
+\]
+This is a scheduling heuristic, not a guarantee under arbitrary initial velocity or collisions. The online planner repeats at 10 Hz, rejects unacceptable IK/clearance/time candidates, and prefers shorter joint movement with a small preference for $x_s=3.65$. Ground screening samples a straight joint interpolation at 25 points. It is not full collision avoidance.
+
+\textbf{Optional preparation before the kick.} While the ball is stationary, the observed shooter heading is $\psi=q_{1,s}+q_{3,s}$. Preparation is allowed only when the foot is approximately 0.40 m behind the ball along $\psi$, within 0.08 m, and its kick joint is near zero. This uses public joint feedback, not the hidden random aim point. It supplies direction only, so the time-budget test is deferred. Once ball motion is observed, live ball estimates take priority. Setting \texttt{preaim\_from\_shooter:=false} removes this cue.
+
+\clearpage
+\section{Software structure and operational behaviour}
+I organize the implementation as a single ROS package, \texttt{keeperbot}. I preserve the original meshes, hand geometry, initial joint pose and shooter. My controller executable replaces the random keeper node. Core mathematical routines have no ROS dependency and are compiled directly in the offline tests.
+
+\begin{center}\small
+\begin{tabular}{p{.31\linewidth}p{.61\linewidth}}
+\toprule
+Component & Responsibility\\\midrule
+\texttt{parameters.hpp} & Dimensions, constants, ROS names, bounds and tuning values.\\
+\texttt{kinematics.cpp/.hpp} & Rigid transforms, Jacobian, IK, coarse ground checks and movement estimate.\\
+\texttt{tracker.cpp/.hpp} & Time-window regression and multi-candidate planning.\\
+\texttt{keeper\_node.cpp/.hpp} & ROS callbacks, round resets, state publication and feedback commands.\\
+\texttt{main.cpp/.hpp} & Short entry point; no algorithm definitions beside main.\\
+\texttt{tests/} & C++ tests, independent XML FK, analytical IK checks and direct compiler script.\\
+\texttt{scripts/analyze\_bag.py} & Observed aperture-crossing summary; does not assert saves from missing crossings.\\\bottomrule
+\end{tabular}\end{center}
+
+Class declarations place methods before data. Each C++ source has a matching header, file metadata and function comments. Numeric/string call parameters are named in headers. Comments describe the mathematical meaning and state transitions. The launch files and slider utility retain supplied infrastructure.
+
+\textbf{Freshness behaviour.} Missing or stale joint feedback suppresses new commands. Stale ball feedback holds the measured pose. A passed ball also causes a hold. A rejected new plan preserves the last accepted target to avoid a last-moment retreat. Reverse or stationary motion generates no new trajectory-based save. A simulation time reversal resets observations and requires new joint feedback.
+
+\textbf{Launch sequence.} Start \texttt{shooterbot.launch.py} first, then \texttt{keeperbot.launch.py}. The supplied readiness mechanism waits for active shooter controllers, spawns the UR5e, activates its controllers and then starts the keeper. Slider mode excludes autonomous control. Exact build, start, recording and diagnostic commands are in \texttt{README.md}.
+
+\subsection*{Scope of safe-motion checks}
+The elbow and wrist frame origins are screened above a conservative ground height; palm extent and fingertip height are checked separately. This is deliberately a coarse geometric filter. It cannot certify mesh self-collision, collision with the base/posts, or the asynchronous path followed by individual servo joints. No real-robot deployment is claimed. In simulation, physical contact and motion must be inspected before treating the package as a successful goalkeeper.
+
+\subsection*{Reachability and interpretation}
+The goal opening is wider than some fixed-orientation wrist configurations can cover. Fast corner shots may be geometrically or temporally infeasible. The planner does not enlarge the glove, move the robot base, relocate the goal or change the ball. \texttt{UNREACHABLE\_OR\_UNSAFE} and \texttt{TOO\_LATE} expose failures instead of silently sending invalid solutions. The palm target alone is not proof of a successful block.
+
+\clearpage
+\section{Executed verification and remaining work}
+\begin{center}\small
+\begin{tabular}{p{.47\linewidth}p{.45\linewidth}}
+\toprule
+Check & Verification result\\\midrule
+C++17 core, strict compiler warnings & Passed with g++; \texttt{-Wall -Wextra -Wpedantic -Werror}.\\
+DH FK versus independently parsed URDF & 200 poses passed; maximum element difference $5.492\times10^{-10}$.\\
+Analytical IK equations & 200 reachable poses passed; worst best-branch FK residual $6.287\times10^{-15}$. All returned regular branches checked.\\
+Geometric Jacobian & Matched finite-difference translation and rotation.\\
+Numerical full-pose IK & 80 local FK/IK round trips passed.\\
+Edge/error conditions & Unreachable target, singular Jacobian, half-turn rotation, reset/gap/non-finite observation tests passed.\\
+Trajectory and planning & Linear regression, central goal grid ($-0.7$ to $+0.7$ m), stale/backward/late rejection passed.\\
+Sampled actuator model & Bounded command velocities and final position tracking passed in the simplified model.\\
+ROS 2 Jazzy build & Both packages built successfully with \texttt{colcon}; total build time 13.1 s.\\
+Gazebo startup / controller & Models loaded and keeper state transitions observed; physical save performance remains unverified.\\
+Measured save rate & \textbf{Not available}.\\\bottomrule
+\end{tabular}\end{center}
+The tiny XML/DH discrepancy comes from the supplied decimal approximations to $\pi/2$. Local IK tests and the goal grid do not establish global workspace coverage. The actuator integration test is a numerical model, not a Gazebo test.
+
+\textbf{Simulation observations and remaining evaluation.} I built \texttt{shooterbot} and \texttt{keeperbot} successfully on ROS 2 Jazzy. In Gazebo, the goal, shooter, UR5e and ball were present. The keeper published preparation, interception and rejection states, including \texttt{PREAIM}, \texttt{INTERCEPT} and \texttt{TOO\_LATE}. These observations establish startup and controller activity, but do not establish a verified save rate. My next evaluation step is to record complete rounds, compare target and measured joint motion, inspect contacts and timing, and distinguish goals, verified saves, misses and incomplete trials. A missing goal-plane crossing alone is not sufficient evidence of a save.
+
+\clearpage
+\section{Use of AI}\label{sec:ai}
+I used AI assistance to help understand the code logic and review the organization and flow of the implementation.
+
+\begin{thebibliography}{9}\small
+\bibitem{assignment} Supplied \emph{EE451 Project 2}, dated 27 October 2026, due 9 November 2026; and supplied \emph{C/C++ Code Writing Guidelines}.
+\bibitem{starter} Supplied \texttt{src.zip}: \texttt{keeperbot/urdf/ur5e.urdf.xacro}, controller configuration and launch files; \texttt{shooterbot} model, bridge and shooting controller. Supplied \texttt{schema.png}.
+\bibitem{gzcontrol} ROS 2 Control, \emph{gz\_ros2\_control documentation, Jazzy}, position-command interface and proportional gain. Accessed 8 November 2026. \url{https://control.ros.org/jazzy/doc/gz_ros2_control/doc/index.html}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,107 @@
+<?xml version="1.0" ?>
+<!-- Goal made of two posts and a crossbar -->
+
+<sdf version="1.9">
+  <model name="goal">
+    <static>true</static>
+    <link name="link">
+
+      <collision name="left_post_collision">
+        <pose>0 1 0.75 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.10</radius>
+            <length>1.5</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="left_post_visual">
+        <pose>0 1 0.75 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.10</radius>
+            <length>1.5</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.45 0.75 1 1</ambient>
+          <diffuse>0.45 0.75 1 1</diffuse>
+          <!-- Light blue paint with a brightness boost for shaded surfaces. -->
+          <specular>0.3 0.3 0.3 1</specular>
+          <emissive>0.1575 0.2625 0.35 1</emissive>
+          <pbr>
+            <metal>
+              <metalness>0</metalness>
+              <roughness>0.4</roughness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+
+      <collision name="right_post_collision">
+        <pose>0 -1 0.75 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.10</radius>
+            <length>1.5</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="right_post_visual">
+        <pose>0 -1 0.75 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.10</radius>
+            <length>1.5</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.45 0.75 1 1</ambient>
+          <diffuse>0.45 0.75 1 1</diffuse>
+          <!-- Light blue paint with a brightness boost for shaded surfaces. -->
+          <specular>0.3 0.3 0.3 1</specular>
+          <emissive>0.1575 0.2625 0.35 1</emissive>
+          <pbr>
+            <metal>
+              <metalness>0</metalness>
+              <roughness>0.4</roughness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+
+      <collision name="crossbar_collision">
+        <pose>0 0 1.5 1.5708 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.10</radius>
+            <length>2.1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="crossbar_visual">
+        <pose>0 0 1.5 1.5708 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.10</radius>
+            <length>2.1</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.45 0.75 1 1</ambient>
+          <diffuse>0.45 0.75 1 1</diffuse>
+          <!-- Light blue paint with a brightness boost for shaded surfaces. -->
+          <specular>0.3 0.3 0.3 1</specular>
+          <emissive>0.1575 0.2625 0.35 1</emissive>
+          <pbr>
+            <metal>
+              <metalness>0</metalness>
+              <roughness>0.4</roughness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+
+    </link>
+  </model>
+</sdf>

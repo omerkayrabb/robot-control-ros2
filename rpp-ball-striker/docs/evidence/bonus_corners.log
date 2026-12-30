@@ -1,0 +1,193 @@
+[INFO] [launch]: All log files can be found below ~/.ros/log/2026-10-17-22-23-56-204932-host
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gazebo-1]: process started with pid [24841]
+[INFO] [parameter_bridge-2]: process started with pid [24842]
+[INFO] [robot_state_publisher-3]: process started with pid [24843]
+[INFO] [create-4]: process started with pid [24844]
+[INFO] [spawner-5]: process started with pid [24846]
+[INFO] [create-6]: process started with pid [24847]
+[INFO] [round_manager.py-7]: process started with pid [24848]
+[INFO] [bonus_controller.py-8]: process started with pid [24849]
+[robot_state_publisher-3] [INFO] [1792265036.723777093] [robot_state_publisher]: Robot initialized
+[create-6] [INFO] [1792265036.725208049] [spawn_goal]: Requesting list of world names.
+[create-4] [INFO] [1792265036.725222185] [spawn_gazebo_model]: Requesting list of world names.
+[parameter_bridge-2] [INFO] [1792265036.741037571] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1792265036.742303721] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/model/ball/pose (gz.msgs.Pose) -> /model/ball/pose (geometry_msgs/msg/Pose)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1792265036.743814495] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/model/obstacle/pose (gz.msgs.Pose) -> /model/obstacle/pose (geometry_msgs/msg/Pose)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1792265036.744047488] [ros_gz_bridge]: Creating ROS->GZ service bridge [/world/default/remove (ros_gz_interfaces/srv/DeleteEntity -> /)]
+[parameter_bridge-2] [INFO] [1792265036.744831974] [ros_gz_bridge]: Creating ROS->GZ service bridge [/world/default/create (ros_gz_interfaces/srv/SpawnEntity -> /)]
+[spawner-5] [INFO] [1792265037.015722401] [controller_spawner]: waiting for service /rpbot/controller_manager/list_controllers to become available...
+[bonus_controller.py-8] [INFO] [1792265037.048842517] [rpp_bonus_controller]: CONFIG: bonus=True, strike_speed=1.90, strike_accel=12.00, push_speed=0.16. Waiting for scene feedback.
+[round_manager.py-7] [INFO] [1792265037.062947968] [rpp_round_manager]: ENV: mode=corners, period=60.0s simulation time; ball x=[1,1.2], y=[-.5,.5]; box offset=(.7,0).
+[create-4] [INFO] [1792265037.282916550] [spawn_gazebo_model]: Waiting messages on topic [/rpbot/robot_description].
+[create-4] [INFO] [1792265037.481597508] [spawn_gazebo_model]: Entity creation successful.
+[create-6] [INFO] [1792265037.482019922] [spawn_goal]: Entity creation successful.
+[INFO] [create-6]: process has finished cleanly [pid 24847]
+[INFO] [create-4]: process has finished cleanly [pid 24844]
+[gazebo-1] [INFO] [1792265038.972142366] [rpbot.gz_ros_control]: [gz_ros2_control] Fixed joint ['fixed'] (Entity='25') is skipped.
+[gazebo-1] [INFO] [1792265038.972887750] [rpbot.gz_ros_control]: Loading controller_manager
+[gazebo-1] [INFO] [1792265038.985259113] [rpbot.controller_manager]: Using ROS clock for triggering controller manager cycles.
+[gazebo-1] [WARN] [1792265038.985290932] [rpbot.controller_manager]: The resource manager is not yet initialized, will wait for the robot description to initialize it..
+[gazebo-1] [INFO] [1792265038.990596179] [rpbot.controller_manager]: Subscribing to '/rpbot/robot_description' topic for robot description.
+[gazebo-1] [WARN] [1792265038.990634280] [rpbot.gz_ros_control]: Waiting RM to load and initialize hardware...
+[gazebo-1] [INFO] [1792265039.489752967] [rpbot.controller_manager]: Received robot description from topic.
+[gazebo-1] [INFO] [1792265039.489859394] [rpbot.controller_manager]: Enforcing command limits is disabled. Command limits from URDF will be ignored.
+[gazebo-1] [INFO] [1792265039.495013791] [rpbot.gz_ros_control]: The position_proportional_gain has been set to: 0.1
+[gazebo-1] [INFO] [1792265039.495082198] [rpbot.gz_ros_control]: Loading joint: base_to_link1
+[gazebo-1] [INFO] [1792265039.495088590] [rpbot.gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1792265039.495094381] [rpbot.gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1792265039.495098789] [rpbot.gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1792265039.495107074] [rpbot.gz_ros_control]: 		 effort
+[gazebo-1] [INFO] [1792265039.495111122] [rpbot.gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1792265039.495117233] [rpbot.gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1792265039.495132912] [rpbot.gz_ros_control]: Loading joint: link1_to_link2
+[gazebo-1] [INFO] [1792265039.495136770] [rpbot.gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1792265039.495140446] [rpbot.gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1792265039.495143843] [rpbot.gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1792265039.495147750] [rpbot.gz_ros_control]: 		 effort
+[gazebo-1] [INFO] [1792265039.495150846] [rpbot.gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1792265039.495153651] [rpbot.gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1792265039.495161185] [rpbot.gz_ros_control]: Loading joint: radial_slide
+[gazebo-1] [INFO] [1792265039.495164481] [rpbot.gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1792265039.495167787] [rpbot.gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1792265039.495170783] [rpbot.gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1792265039.495173838] [rpbot.gz_ros_control]: 		 effort
+[gazebo-1] [INFO] [1792265039.495177515] [rpbot.gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1792265039.495180351] [rpbot.gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1792265039.495292138] [rpbot.controller_manager]: Initialize hardware 'GazeboSimSystem' 
+[gazebo-1] [WARN] [1792265039.495307987] [rpbot.controller_manager.hardware_component.system.GazeboSimSystem]: Executor is not available during hardware component initialization for 'GazeboSimSystem'. Skipping node creation!
+[gazebo-1] [INFO] [1792265039.495365494] [rpbot.controller_manager]: Successful initialization of hardware 'GazeboSimSystem'
+[gazebo-1] [INFO] [1792265039.495503871] [rpbot.controller_manager]: Activating component 'GazeboSimSystem'.
+[gazebo-1] [INFO] [1792265039.495515022] [resource_manager]: 'configure' hardware 'GazeboSimSystem' 
+[gazebo-1] [INFO] [1792265039.495520752] [rpbot.gz_ros_control]: System Successfully configured!
+[gazebo-1] [INFO] [1792265039.495525461] [resource_manager]: Successful 'configure' of hardware 'GazeboSimSystem'
+[gazebo-1] [INFO] [1792265039.495532264] [resource_manager]: 'activate' hardware 'GazeboSimSystem' 
+[gazebo-1] [INFO] [1792265039.495547602] [resource_manager]: Successful 'activate' of hardware 'GazeboSimSystem'
+[gazebo-1] [WARN] [1792265039.495627190] [rpbot.controller_manager]: Component 'GazeboSimSystem' does not have read or write statistics initialized, skipping registration.
+[gazebo-1] [INFO] [1792265039.495635495] [rpbot.controller_manager]: Resource Manager has been successfully initialized. Starting Controller Manager services...
+[gazebo-1] [INFO] [1792265039.519790020] [rpbot.controller_manager]: Loading controller : 'joint_state_broadcaster' of type 'joint_state_broadcaster/JointStateBroadcaster'
+[gazebo-1] [INFO] [1792265039.519846384] [rpbot.controller_manager]: Loading controller 'joint_state_broadcaster'
+[gazebo-1] [INFO] [1792265039.523753266] [rpbot.controller_manager]: Controller 'joint_state_broadcaster' node arguments: --ros-args --params-file ~/ee451_bonus_ws/install/rpbot/share/rpbot/config/controller_parameters.yaml -p use_sim_time:=true --param use_sim_time:=true 
+[spawner-5] [INFO] [1792265039.532569280] [controller_spawner]: Loaded joint_state_broadcaster
+[gazebo-1] [INFO] [1792265039.533292873] [rpbot.controller_manager]: Configuring controller: 'joint_state_broadcaster'
+[gazebo-1] [INFO] [1792265039.533450485] [rpbot.joint_state_broadcaster]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[gazebo-1] [INFO] [1792265039.542397783] [rpbot.controller_manager]: Activating controllers: [ joint_state_broadcaster ]
+[gazebo-1] libEGL warning: pci id for fd 89: 10de:28a0, driver (null)
+[gazebo-1] 
+[gazebo-1] pci id for fd 90: 10de:28a0, driver (null)
+[gazebo-1] pci id for fd 91: 10de:28a0, driver (null)
+[gazebo-1] libEGL warning: egl: failed to create dri2 screen
+[gazebo-1] libEGL warning: pci id for fd 89: 10de:28a0, driver (null)
+[gazebo-1] 
+[gazebo-1] pci id for fd 90: 10de:28a0, driver (null)
+[gazebo-1] pci id for fd 91: 10de:28a0, driver (null)
+[gazebo-1] libEGL warning: egl: failed to create dri2 screen
+[gazebo-1] libEGL warning: pci id for fd 89: 10de:28a0, driver (null)
+[gazebo-1] 
+[gazebo-1] [WARN] [1792265041.088642464] [rpbot.gz_ros_control]:  Desired controller update period (0.01 s) is slower than the gazebo simulation period (0.001 s).
+[gazebo-1] [INFO] [1792265041.096705019] [rpbot.controller_manager]: Successfully switched controllers!
+[round_manager.py-7] [INFO] [1792265041.101040356] [rpp_round_manager]: RESET_BEGIN: round=1; target ball=(1.0, -0.5)
+[spawner-5] [INFO] [1792265041.108212058] [controller_spawner]: Configured and activated joint_state_broadcaster
+[gazebo-1] [INFO] [1792265041.109106749] [rpbot.controller_manager]: Loading controller : 'joint1_controller' of type 'position_controllers/JointGroupPositionController'
+[gazebo-1] [INFO] [1792265041.109149268] [rpbot.controller_manager]: Loading controller 'joint1_controller'
+[gazebo-1] [INFO] [1792265041.113075886] [rpbot.controller_manager]: Controller 'joint1_controller' node arguments: --ros-args --params-file ~/ee451_bonus_ws/install/rpbot/share/rpbot/config/controller_parameters.yaml -p use_sim_time:=true --param use_sim_time:=true 
+[spawner-5] [INFO] [1792265041.128281490] [controller_spawner]: Loaded joint1_controller
+[gazebo-1] [INFO] [1792265041.128623865] [rpbot.controller_manager]: Configuring controller: 'joint1_controller'
+[gazebo-1] [INFO] [1792265041.129808124] [rpbot.joint1_controller]: configure successful
+[gazebo-1] [INFO] [1792265041.137406307] [rpbot.controller_manager]: Activating controllers: [ joint1_controller ]
+[gazebo-1] [INFO] [1792265041.146503583] [rpbot.joint1_controller]: activate successful
+[gazebo-1] [INFO] [1792265041.146563013] [rpbot.controller_manager]: Successfully switched controllers!
+[spawner-5] [INFO] [1792265041.157818786] [controller_spawner]: Configured and activated joint1_controller
+[gazebo-1] [INFO] [1792265041.158518124] [rpbot.controller_manager]: Loading controller : 'joint2_controller' of type 'position_controllers/JointGroupPositionController'
+[gazebo-1] [INFO] [1792265041.158558870] [rpbot.controller_manager]: Loading controller 'joint2_controller'
+[gazebo-1] [INFO] [1792265041.158825094] [rpbot.controller_manager]: Controller 'joint2_controller' node arguments: --ros-args --params-file ~/ee451_bonus_ws/install/rpbot/share/rpbot/config/controller_parameters.yaml -p use_sim_time:=true --param use_sim_time:=true 
+[spawner-5] [INFO] [1792265041.178030803] [controller_spawner]: Loaded joint2_controller
+[gazebo-1] [INFO] [1792265041.178394858] [rpbot.controller_manager]: Configuring controller: 'joint2_controller'
+[gazebo-1] [INFO] [1792265041.179310758] [rpbot.joint2_controller]: configure successful
+[gazebo-1] [INFO] [1792265041.187499718] [rpbot.controller_manager]: Activating controllers: [ joint2_controller ]
+[gazebo-1] [INFO] [1792265041.196495195] [rpbot.joint2_controller]: activate successful
+[gazebo-1] [INFO] [1792265041.196588689] [rpbot.controller_manager]: Successfully switched controllers!
+[spawner-5] [INFO] [1792265041.208087873] [controller_spawner]: Configured and activated joint2_controller
+[gazebo-1] [INFO] [1792265041.209086106] [rpbot.controller_manager]: Loading controller : 'joint3_controller' of type 'position_controllers/JointGroupPositionController'
+[gazebo-1] [INFO] [1792265041.209141429] [rpbot.controller_manager]: Loading controller 'joint3_controller'
+[gazebo-1] [INFO] [1792265041.209424715] [rpbot.controller_manager]: Controller 'joint3_controller' node arguments: --ros-args --params-file ~/ee451_bonus_ws/install/rpbot/share/rpbot/config/controller_parameters.yaml -p use_sim_time:=true --param use_sim_time:=true 
+[spawner-5] [INFO] [1792265041.228475386] [controller_spawner]: Loaded joint3_controller
+[gazebo-1] [INFO] [1792265041.228803485] [rpbot.controller_manager]: Configuring controller: 'joint3_controller'
+[gazebo-1] [INFO] [1792265041.229754520] [rpbot.joint3_controller]: configure successful
+[gazebo-1] [INFO] [1792265041.237144337] [rpbot.controller_manager]: Activating controllers: [ joint3_controller ]
+[gazebo-1] [INFO] [1792265041.246463995] [rpbot.joint3_controller]: activate successful
+[gazebo-1] [INFO] [1792265041.246543282] [rpbot.controller_manager]: Successfully switched controllers!
+[spawner-5] [INFO] [1792265041.258140278] [controller_spawner]: Configured and activated joint3_controller
+[round_manager.py-7] [INFO] [1792265041.301231122] [rpp_round_manager]: RESET_SERVICE: spawn obstacle
+[INFO] [spawner-5]: process has finished cleanly [pid 24846]
+[round_manager.py-7] [INFO] [1792265041.800683543] [rpp_round_manager]: RESET_SERVICE: spawn ball
+[round_manager.py-7] [INFO] [1792265042.451044487] [rpp_round_manager]: ROUND_READY: round=1 ball=(1.000,-0.500) obstacle=(1.7000000476837158, -0.5); next reset in 60.0s sim.
+[bonus_controller.py-8] [INFO] [1792265042.451127841] [rpp_bonus_controller]: RESET_LIFT: round=1 Scene changed; lift before waiting/replanning.
+[bonus_controller.py-8] [INFO] [1792265043.411329372] [rpp_bonus_controller]: RESET_RETRACT: round=1 Park at radius 0.70 m.
+[bonus_controller.py-8] [INFO] [1792265044.172354893] [rpp_bonus_controller]: WAIT_SCENE: round=1 Waiting for fresh settled ball and obstacle.
+[bonus_controller.py-8] [INFO] [1792265044.229562079] [rpp_bonus_controller]: PLAN: obstacle=(1.700,-0.500); relocate to (1.000,0.150), then goal y=0.150
+[bonus_controller.py-8] [INFO] [1792265044.236551603] [rpp_bonus_controller]: ROUTE: round=1 PUSH: lift, retract, rotate, extend.
+[bonus_controller.py-8] [INFO] [1792265047.902924821] [rpp_bonus_controller]: LOWER: round=1 Lower for PUSH.
+[bonus_controller.py-8] [INFO] [1792265048.963062129] [rpp_bonus_controller]: PUSH: round=1 Slow feedback relocation, then settle before the shot.
+[bonus_controller.py-8] [INFO] [1792265048.973339556] [rpp_bonus_controller]: RELOCATE: remaining=0.650m ball=(1.0, -0.5) speed=0.000m/s
+[bonus_controller.py-8] [INFO] [1792265049.973430092] [rpp_bonus_controller]: RELOCATE: remaining=0.608m ball=(0.9985265135765076, -0.4578588902950287) speed=0.119m/s
+[bonus_controller.py-8] [INFO] [1792265050.973638822] [rpp_bonus_controller]: RELOCATE: remaining=0.488m ball=(0.9858216047286987, -0.33740290999412537) speed=0.126m/s
+[bonus_controller.py-8] [INFO] [1792265051.973591782] [rpp_bonus_controller]: RELOCATE: remaining=0.364m ball=(0.9727630019187927, -0.21315288543701172) speed=0.123m/s
+[bonus_controller.py-8] [INFO] [1792265052.973907582] [rpp_bonus_controller]: RELOCATE: remaining=0.241m ball=(0.9676257967948914, -0.08875598013401031) speed=0.126m/s
+[bonus_controller.py-8] [INFO] [1792265053.973865883] [rpp_bonus_controller]: RELOCATE: remaining=0.134m ball=(0.9767608046531677, 0.01818874105811119) speed=0.084m/s
+[bonus_controller.py-8] [INFO] [1792265054.973559608] [rpp_bonus_controller]: RELOCATE: remaining=0.068m ball=(0.9849196672439575, 0.08326730877161026) speed=0.047m/s
+[bonus_controller.py-8] [INFO] [1792265055.973282402] [rpp_bonus_controller]: RELOCATE: remaining=0.029m ball=(0.9924463033676147, 0.12225808203220367) speed=0.026m/s
+[bonus_controller.py-8] [INFO] [1792265056.342770909] [rpp_bonus_controller]: LIFT: round=1 Lift for SETTLE.
+[bonus_controller.py-8] [INFO] [1792265057.402978074] [rpp_bonus_controller]: SETTLE: round=1 Wait for low ball speed and recompute actual shot line.
+[bonus_controller.py-8] [INFO] [1792265057.808356643] [rpp_bonus_controller]: AIM: actual ball=(0.9961943030357361, 0.13776442408561707) goal=(4.0, 0.13776442408561707)
+[bonus_controller.py-8] [INFO] [1792265057.812224453] [rpp_bonus_controller]: ROUTE: round=1 SHOT: lift, retract, rotate, extend.
+[bonus_controller.py-8] [INFO] [1792265060.313386387] [rpp_bonus_controller]: LOWER: round=1 Lower for SHOT.
+[bonus_controller.py-8] [INFO] [1792265061.372487460] [rpp_bonus_controller]: STRIKE: round=1 speed=1.90 accel=12.00 release=0.266s goal_y=0.138
+[bonus_controller.py-8] [INFO] [1792265061.642711777] [rpp_bonus_controller]: RELEASE: ball_speed=1.53m/s, elapsed=0.270s; stop horizontal motion, lift and park.
+[bonus_controller.py-8] [INFO] [1792265061.642989662] [rpp_bonus_controller]: LIFT: round=1 Lift for OBSERVE.
+[bonus_controller.py-8] [INFO] [1792265062.703104264] [rpp_bonus_controller]: PARK: round=1 Retract short arm while observing ball.
+[bonus_controller.py-8] [INFO] [1792265063.715371723] [rpp_bonus_controller]: OBSERVE: round=1 Short arm parked, no ball chasing.
+[bonus_controller.py-8] [INFO] [1792265063.725947745] [rpp_bonus_controller]: ROLL: ball=(3.7513010501861572, 0.11905813962221146) speed=1.23
+[bonus_controller.py-8] [INFO] [1792265064.044617974] [rpp_bonus_controller]: RESULT: round=1 status=GOAL spawn=(1.0, -0.5, 0.10000000149011612) ball=(4.175375938415527, 0.11614659428596497, 0.09999988973140717) peak_speed=1.78 total_goals=1
+[bonus_controller.py-8] [INFO] [1792265064.045333612] [rpp_bonus_controller]: WAIT_RESET: round=1 Wait for next environment round.
+[round_manager.py-7] [INFO] [1792265102.500890693] [rpp_round_manager]: RESET_BEGIN: round=2; target ball=(1.2, -0.5)
+[bonus_controller.py-8] [INFO] [1792265102.500946908] [rpp_bonus_controller]: RESET_LIFT: round=0 Scene changed; lift before waiting/replanning.
+[bonus_controller.py-8] [INFO] [1792265102.644979068] [rpp_bonus_controller]: RESET_RETRACT: round=0 Park at radius 0.70 m.
+[round_manager.py-7] [INFO] [1792265102.701089775] [rpp_round_manager]: RESET_SERVICE: remove obstacle
+[bonus_controller.py-8] [INFO] [1792265102.795719311] [rpp_bonus_controller]: WAIT_SCENE: round=0 Waiting for fresh settled ball and obstacle.
+[round_manager.py-7] [INFO] [1792265103.051355840] [rpp_round_manager]: RESET_SERVICE: remove ball
+[round_manager.py-7] [INFO] [1792265103.401008658] [rpp_round_manager]: RESET_SERVICE: spawn obstacle
+[round_manager.py-7] [INFO] [1792265103.800964011] [rpp_round_manager]: RESET_SERVICE: spawn ball
+[bonus_controller.py-8] [INFO] [1792265104.500952407] [rpp_bonus_controller]: RESET_LIFT: round=2 Scene changed; lift before waiting/replanning.
+[round_manager.py-7] [INFO] [1792265104.501015083] [rpp_round_manager]: ROUND_READY: round=2 ball=(1.200,-0.500) obstacle=(1.899999976158142, -0.5); next reset in 60.0s sim.
+[bonus_controller.py-8] [INFO] [1792265104.642720866] [rpp_bonus_controller]: RESET_RETRACT: round=2 Park at radius 0.70 m.
+[bonus_controller.py-8] [INFO] [1792265104.792358844] [rpp_bonus_controller]: WAIT_SCENE: round=2 Waiting for fresh settled ball and obstacle.
+[bonus_controller.py-8] [INFO] [1792265104.889170362] [rpp_bonus_controller]: PLAN: obstacle=(1.900,-0.500); relocate to (1.200,0.150), then goal y=0.150
+[bonus_controller.py-8] [INFO] [1792265104.894431499] [rpp_bonus_controller]: ROUTE: round=2 PUSH: lift, retract, rotate, extend.
+[bonus_controller.py-8] [INFO] [1792265109.092840354] [rpp_bonus_controller]: LOWER: round=2 Lower for PUSH.
+[bonus_controller.py-8] [INFO] [1792265110.152705537] [rpp_bonus_controller]: PUSH: round=2 Slow feedback relocation, then settle before the shot.
+[bonus_controller.py-8] [INFO] [1792265110.162603813] [rpp_bonus_controller]: RELOCATE: remaining=0.650m ball=(1.2000000476837158, -0.5) speed=0.000m/s
+[bonus_controller.py-8] [INFO] [1792265111.163623203] [rpp_bonus_controller]: RELOCATE: remaining=0.603m ball=(1.1984342336654663, -0.4532011151313782) speed=0.121m/s
+[bonus_controller.py-8] [INFO] [1792265112.163519854] [rpp_bonus_controller]: RELOCATE: remaining=0.482m ball=(1.186185359954834, -0.33142244815826416) speed=0.127m/s
+[bonus_controller.py-8] [INFO] [1792265113.163160143] [rpp_bonus_controller]: RELOCATE: remaining=0.357m ball=(1.1727545261383057, -0.20550838112831116) speed=0.125m/s
+[bonus_controller.py-8] [INFO] [1792265114.163134948] [rpp_bonus_controller]: RELOCATE: remaining=0.231m ball=(1.1705502271652222, -0.07927537709474564) speed=0.122m/s
+[bonus_controller.py-8] [INFO] [1792265115.163527213] [rpp_bonus_controller]: RELOCATE: remaining=0.126m ball=(1.1788356304168701, 0.025774680078029633) speed=0.077m/s
+[bonus_controller.py-8] [INFO] [1792265116.163045219] [rpp_bonus_controller]: RELOCATE: remaining=0.062m ball=(1.1870810985565186, 0.08900367468595505) speed=0.048m/s
+[bonus_controller.py-8] [INFO] [1792265117.162993869] [rpp_bonus_controller]: RELOCATE: remaining=0.025m ball=(1.193663239479065, 0.12600670754909515) speed=0.024m/s
+[bonus_controller.py-8] [INFO] [1792265117.412212320] [rpp_bonus_controller]: LIFT: round=2 Lift for SETTLE.
+[bonus_controller.py-8] [INFO] [1792265118.472814061] [rpp_bonus_controller]: SETTLE: round=2 Wait for low ball speed and recompute actual shot line.
+[bonus_controller.py-8] [INFO] [1792265118.876666547] [rpp_bonus_controller]: AIM: actual ball=(1.1962218284606934, 0.1366049349308014) goal=(4.0, 0.1366049349308014)
+[bonus_controller.py-8] [INFO] [1792265118.880926685] [rpp_bonus_controller]: ROUTE: round=2 SHOT: lift, retract, rotate, extend.
+[bonus_controller.py-8] [INFO] [1792265121.925476121] [rpp_bonus_controller]: LOWER: round=2 Lower for SHOT.
+[bonus_controller.py-8] [INFO] [1792265122.975254979] [rpp_bonus_controller]: STRIKE: round=2 speed=1.90 accel=12.00 release=0.266s goal_y=0.137
+[bonus_controller.py-8] [INFO] [1792265123.245423663] [rpp_bonus_controller]: RELEASE: ball_speed=0.46m/s, elapsed=0.270s; stop horizontal motion, lift and park.
+[bonus_controller.py-8] [INFO] [1792265123.245962473] [rpp_bonus_controller]: LIFT: round=2 Lift for OBSERVE.
+[bonus_controller.py-8] [INFO] [1792265124.305527156] [rpp_bonus_controller]: PARK: round=2 Retract short arm while observing ball.
+[bonus_controller.py-8] [INFO] [1792265125.464858477] [rpp_bonus_controller]: RESULT: round=2 status=GOAL spawn=(1.2000000476837158, -0.5, 0.10000000149011612) ball=(4.162781238555908, 0.12247905880212784, 0.09999988973140717) peak_speed=1.91 total_goals=2
+[bonus_controller.py-8] [INFO] [1792265125.805649859] [rpp_bonus_controller]: OBSERVE: round=2 Short arm parked, no ball chasing.
+[bonus_controller.py-8] [INFO] [1792265125.815646478] [rpp_bonus_controller]: WAIT_RESET: round=2 Wait for next environment round.
+[gazebo-1] [INFO] [1792265154.030295561] [rpbot.controller_manager.pal_statistics]: Async messages lost 0
+[gazebo-1] [INFO] [1792265154.030346445] [rpbot.controller_manager.pal_statistics]: publish_async_failures_ 0
+[gazebo-1] [INFO] [1792265154.032462554] [rpbot.controller_manager.pal_statistics]: Async messages lost 0
+[gazebo-1] [INFO] [1792265154.032479856] [rpbot.controller_manager.pal_statistics]: publish_async_failures_ 0
+[INFO] [gazebo-1]: process has finished cleanly [pid 24841]

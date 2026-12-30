@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Differential drive Turtlebot Create base that hits the ball with its own front. Base
+     geometry is taken from the Turtlebot Create description used in the previous projects. The
+     robot has two movable joints, both commanded in velocity:
+       left_wheel_joint, right_wheel_joint  ->  wheel_velocity_controller
+     every other part of the robot is rigidly attached to the base. -->
+
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="turtlebot_striker">
+
+    <!-- ===================== base dimensions (Turtlebot Create) ===================== -->
+    <xacro:property name="base_mass" value="2.0" />
+    <xacro:property name="base_radius" value="0.16495" />
+    <xacro:property name="base_height" value="0.0611632" />
+    <xacro:property name="base_offset_z" value="0.0308" />
+    <xacro:property name="base_footprint_z" value="0.017" />
+
+    <xacro:property name="wheel_mass" value="0.1" />
+    <xacro:property name="wheel_radius" value="0.036" />
+    <xacro:property name="wheel_width" value="0.024" />
+    <xacro:property name="wheel_separation" value="0.26" />
+    <xacro:property name="wheel_offset_z" value="0.015" />
+    <xacro:property name="wheel_effort" value="10.0" />
+    <xacro:property name="wheel_max_velocity" value="20.0" />
+
+    <xacro:property name="rear_castor_radius" value="0.015" />
+    <xacro:property name="front_castor_radius" value="0.018" />
+    <xacro:property name="castor_offset_x" value="0.13" />
+
+    <!-- ===================== inertia helpers ===================== -->
+    <xacro:macro name="box_inertia" params="mass x y z">
+        <inertial>
+            <mass value="${mass}" />
+            <inertia ixx="${mass * (y * y + z * z) / 12.0}"
+                     iyy="${mass * (x * x + z * z) / 12.0}"
+                     izz="${mass * (x * x + y * y) / 12.0}"
+                     ixy="0.0" ixz="0.0" iyz="0.0" />
+        </inertial>
+    </xacro:macro>
+
+    <xacro:macro name="cylinder_inertia" params="mass radius length">
+        <inertial>
+            <mass value="${mass}" />
+            <inertia ixx="${mass * (3.0 * radius * radius + length * length) / 12.0}"
+                     iyy="${mass * (3.0 * radius * radius + length * length) / 12.0}"
+                     izz="${mass * radius * radius / 2.0}"
+                     ixy="0.0" ixz="0.0" iyz="0.0" />
+        </inertial>
+    </xacro:macro>
+
+    <xacro:macro name="sphere_inertia" params="mass radius">
+        <inertial>
+            <mass value="${mass}" />
+            <inertia ixx="${2.0 * mass * radius * radius / 5.0}"
+                     iyy="${2.0 * mass * radius * radius / 5.0}"
+                     izz="${2.0 * mass * radius * radius / 5.0}"
+                     ixy="0.0" ixz="0.0" iyz="0.0" />
+        </inertial>
+    </xacro:macro>
+
+    <!-- ===================== mobile base ===================== -->
+    <link name="base_footprint" />
+
+    <joint name="base_footprint_joint" type="fixed">
+        <origin xyz="0 0 ${base_footprint_z}" rpy="0 0 0" />
+        <parent link="base_footprint" />
+        <child link="base_link" />
+    </joint>
+
+    <link name="base_link">
+        <visual>
+            <origin xyz="0 0 ${base_offset_z}" rpy="0 0 0" />
+            <geometry>
+                <mesh filename="package://turtlebot_striker/meshes/turtlebot_create.dae" />
+            </geometry>
+        </visual>
+
+        <collision>
+            <origin xyz="0 0 ${base_offset_z}" rpy="0 0 0" />
+            <geometry>
+                <cylinder radius="${base_radius}" length="${base_height}" />
+            </geometry>
+        </collision>
+
+        <xacro:cylinder_inertia mass="${base_mass}" radius="${base_radius}" length="${base_height}" />
+    </link>
+
+    <!-- driven wheels -->
+    <xacro:macro name="drive_wheel" params="name y_offset">
+        <joint name="${name}_wheel_joint" type="continuous">
+            <origin xyz="0 ${y_offset} ${wheel_offset_z}" rpy="0 0 0" />
+            <parent link="base_link" />
+            <child link="${name}_wheel_link" />
+            <axis xyz="0 1 0" />
+            <limit effort="${wheel_effort}" velocity="${wheel_max_velocity}" />
+            <dynamics damping="0.0" friction="0.0" />
+        </joint>
+
+        <link name="${name}_wheel_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="${pi / 2} 0 0" />
+                <geometry>
+                    <cylinder radius="${wheel_radius}" length="${wheel_width}" />
+                </geometry>
+                <material name="dark_grey">
+                    <color rgba="0.2 0.2 0.2 1" />
+                </material>
+            </visual>
+
+            <collision>
+                <origin xyz="0 0 0" rpy="${pi / 2} 0 0" />
+                <geometry>
+                    <cylinder radius="${wheel_radius}" length="${wheel_width}" />
+                </geometry>
+            </collision>
+
+            <xacro:cylinder_inertia mass="${wheel_mass}" radius="${wheel_radius}" length="${wheel_width}" />
+        </link>
+
+        <gazebo reference="${name}_wheel_link">
+            <mu1>1.0</mu1>
+            <mu2>1.0</mu2>
+        </gazebo>
+    </xacro:macro>
+
+    <xacro:drive_wheel name="left" y_offset="${wheel_separation / 2}" />
+    <xacro:drive_wheel name="right" y_offset="${-wheel_separation / 2}" />
+
+    <!-- passive castors, modelled as low friction spheres -->
+    <xacro:macro name="castor" params="name x_offset radius">
+        <joint name="${name}_castor_joint" type="fixed">
+            <origin xyz="${x_offset} 0 ${wheel_offset_z - wheel_radius + radius}" rpy="0 0 0" />
+            <parent link="base_link" />
+            <child link="${name}_castor_link" />
+        </joint>
+
+        <link name="${name}_castor_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <sphere radius="${radius}" />
+                </geometry>
+                <material name="dark_grey">
+                    <color rgba="0.2 0.2 0.2 1" />
+                </material>
+            </visual>
+
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <sphere radius="${radius}" />
+                </geometry>
+            </collision>
+
+            <xacro:sphere_inertia mass="0.01" radius="${radius}" />
+        </link>
+
+        <gazebo reference="${name}_castor_link">
+            <mu1>0.0</mu1>
+            <mu2>0.0</mu2>
+        </gazebo>
+    </xacro:macro>
+
+    <xacro:castor name="rear" x_offset="${-castor_offset_x}" radius="${rear_castor_radius}" />
+    <xacro:castor name="front" x_offset="${castor_offset_x}" radius="${front_castor_radius}" />
+
+    <!-- The point of the robot that hits the ball: the front of the base, on its x axis, at
+         the height of the centre of the ball. A ball touching the robot has its centre
+         ball_radius further ahead, which makes 0.225 m from the centre of the base. -->
+    <joint name="contact_point_joint" type="fixed">
+        <origin xyz="${base_radius} 0 ${wheel_radius - base_footprint_z}" rpy="0 0 0" />
+        <parent link="base_link" />
+        <child link="contact_point" />
+    </joint>
+
+    <link name="contact_point" />
+
+    <!-- ===================== simulation interfaces ===================== -->
+    <ros2_control name="GazeboSimSystem" type="system">
+        <hardware>
+            <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+        </hardware>
+
+        <joint name="left_wheel_joint">
+            <command_interface name="velocity" />
+            <state_interface name="position" />
+            <state_interface name="velocity" />
+            <state_interface name="effort" />
+        </joint>
+
+        <joint name="right_wheel_joint">
+            <command_interface name="velocity" />
+            <state_interface name="position" />
+            <state_interface name="velocity" />
+            <state_interface name="effort" />
+        </joint>
+    </ros2_control>
+
+    <gazebo>
+        <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+            <parameters>$(find turtlebot_striker)/config/controller_parameters.yaml</parameters>
+            <ros>
+                <namespace>/turtlebot_striker</namespace>
+            </ros>
+        </plugin>
+
+        <!-- ground truth pose of the robot, published on /model/robot/pose -->
+        <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
+            <publish_link_pose>false</publish_link_pose>
+            <publish_model_pose>true</publish_model_pose>
+            <use_pose_vector_msg>false</use_pose_vector_msg>
+            <update_frequency>50</update_frequency>
+        </plugin>
+    </gazebo>
+
+</robot>

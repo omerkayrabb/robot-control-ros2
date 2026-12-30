@@ -1,0 +1,114 @@
+<?xml version="1.0" ?>
+<!-- Goal made of two posts, a crossbar and a back net, its opening faces the -x direction.
+     The goal line is the segment between the two posts, kept consistent with GOAL_WIDTH and
+     GOAL_HEIGHT in include/turtlebot_striker/field_node.h -->
+
+<sdf version="1.9">
+  <model name="goal">
+    <static>true</static>
+    <link name="link">
+
+      <collision name="left_post_collision">
+        <pose>0 0.6 0.3 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.04</radius>
+            <length>0.6</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="left_post_visual">
+        <pose>0 0.6 0.3 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.04</radius>
+            <length>0.6</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9 0.9 0.9 1</ambient>
+          <diffuse>0.95 0.95 0.95 1</diffuse>
+        </material>
+      </visual>
+
+      <collision name="right_post_collision">
+        <pose>0 -0.6 0.3 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.04</radius>
+            <length>0.6</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="right_post_visual">
+        <pose>0 -0.6 0.3 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.04</radius>
+            <length>0.6</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9 0.9 0.9 1</ambient>
+          <diffuse>0.95 0.95 0.95 1</diffuse>
+        </material>
+      </visual>
+
+      <collision name="crossbar_collision">
+        <pose>0 0 0.6 1.5708 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.04</radius>
+            <length>1.2</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="crossbar_visual">
+        <pose>0 0 0.6 1.5708 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.04</radius>
+            <length>1.2</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9 0.9 0.9 1</ambient>
+          <diffuse>0.95 0.95 0.95 1</diffuse>
+        </material>
+      </visual>
+
+      <collision name="net_collision">
+        <pose>0.25 0 0.3 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.02 1.2 0.6</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="net_visual">
+        <pose>0.25 0 0.3 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.02 1.2 0.6</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.8 0.4</ambient>
+          <diffuse>0.85 0.85 0.85 0.4</diffuse>
+        </material>
+      </visual>
+
+    </link>
+
+    <!-- Position of the goal, published on /model/goal/pose. The goal never moves, so a slow
+         rate is enough, but it has to be published repeatedly: a node started later would
+         otherwise never learn where the goal is. -->
+    <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
+      <publish_link_pose>false</publish_link_pose>
+      <publish_model_pose>true</publish_model_pose>
+      <use_pose_vector_msg>false</use_pose_vector_msg>
+      <update_frequency>1</update_frequency>
+    </plugin>
+
+  </model>
+</sdf>

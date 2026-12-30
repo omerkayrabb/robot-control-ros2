@@ -1,0 +1,195 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{16324F}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small EE451 | Project 1 | RPP robot}
+\fancyfoot[L]{\small Omer Kayra Bekar | 19 October 2026}
+\fancyfoot[R]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\begin{document}
+{\LARGE\bfseries\color{ink} EE451 Project 1}\par
+{\large Three-joint RPP robot: reposition, then strike}\par
+\textbf{\"Omer Kayra Bekar} \hfill 19 October 2026
+
+\section*{1. Robot design}
+The supplied \texttt{rpbot} package was extended with a custom RPP robot:
+one revolute joint changes the horizontal direction, one prismatic joint changes
+the radial reach, and one prismatic joint raises/lowers the pusher. All three use
+joint position controllers commanded through ROS topics. The serial order is
+$(\theta,d_r,d_z)$; the controller array order is $(\theta,d_z,d_r)$.
+
+\begin{center}
+\begin{tabular}{lll}\toprule
+Joint & Motion & Allowed range\\\midrule
+\texttt{base\_to\_link1} & Rotation $\theta$ & $[-3.1415,3.1415]$ rad\\
+\texttt{radial\_slide} & Radial translation $d_r$ & $[0,1.20]$ m\\
+\texttt{link1\_to\_link2} & Vertical translation $d_z$ & $[-0.06,0.30]$ m\\\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{2. Forward kinematics: derivation}
+Let $W$ denote the world frame and $E$ the \texttt{end\_effector} link frame.
+The world-to-base transform is identity. The URDF places the rotating joint
+$0.5$ m above the world origin, the radial joint $0.5$ m along the rotating
+link, and the fixed tool frame at $(0.05,0,-0.35)$ relative to the vertical link.
+With $c=\cos\theta$ and $s=\sin\theta$, the four transforms are
+\[
+{}^WT_1=\begin{bmatrix}c&-s&0&0\\s&c&0&0\\0&0&1&0.5\\0&0&0&1\end{bmatrix},
+\qquad
+{}^1T_R=\begin{bmatrix}1&0&0&0.5+d_r\\0&1&0&0\\0&0&1&0\\0&0&0&1\end{bmatrix},
+\]
+\[
+{}^RT_2=\begin{bmatrix}1&0&0&0\\0&1&0&0\\0&0&1&d_z\\0&0&0&1\end{bmatrix},
+\qquad
+{}^2T_E=\begin{bmatrix}1&0&0&0.05\\0&1&0&0\\0&0&1&-0.35\\0&0&0&1\end{bmatrix}.
+\]
+First combine the translations, whose rotation blocks are identity:
+\[
+{}^1T_E={}^1T_R{}^RT_2{}^2T_E
+=\begin{bmatrix}1&0&0&0.55+d_r\\0&1&0&0\\0&0&1&d_z-0.35\\0&0&0&1\end{bmatrix}.
+\]
+Then rotate the horizontal displacement and add the base height:
+\[
+{}^WT_E={}^WT_1{}^1T_E=
+\begin{bmatrix}
+c&-s&0&(0.55+d_r)c\\s&c&0&(0.55+d_r)s\\
+0&0&1&0.15+d_z\\0&0&0&1
+\end{bmatrix}.
+\]
+Thus the end-effector frame origin is
+\[
+\boxed{x_E=(0.55+d_r)\cos\theta,\quad
+y_E=(0.55+d_r)\sin\theta,\quad z_E=0.15+d_z.}
+\]
+
+\newpage
+\section*{3. Physical tip and simulation verification}
+The pusher is a cylinder of length $0.27$ m centred $0.065$ m above frame $E$.
+Its lower tip is therefore $0.27/2-0.065=0.070$ m below that frame. Applying
+the same transform gives the physical tip coordinates:
+\[
+\boxed{p_{\rm tip}^W=
+\big((0.55+d_r)\cos\theta,\ (0.55+d_r)\sin\theta,\ 0.08+d_z\big).}
+\]
+This distinction matters: TF reports the link-frame origin, not the lower
+cylinder tip. The chosen hover displacement $d_z=0.20$ gives a tip height of
+$0.28$ m; contact displacement $d_z=-0.03$ gives $0.05$ m.
+
+For the test configuration $(\theta,d_z,d_r)=(0.30,0.20,0.50)$,
+\[
+r=0.55+0.50=1.05\ \mathrm{m},\qquad
+p_E^W=(1.003103,\ 0.310296,\ 0.350000)\ \mathrm{m}.
+\]
+The following values were obtained from the previously shared Gazebo/ROS
+terminal output after commanding this pose:
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Quantity & Calculated & Reported TF\\\midrule
+$x_E$ (m) & 1.003103 & 1.003\\
+$y_E$ (m) & 0.310296 & 0.310\\
+$z_E$ (m) & 0.350000 & 0.350\\
+Yaw (rad) & 0.300000 & 0.300\\
+Quaternion $(z,w)$ & $(0.149438,0.988771)$ & $(0.149,0.989)$\\\bottomrule
+\end{tabular}
+\end{center}
+The result agrees within the displayed rounding precision. The physical lower
+tip has $z=0.28$ m in this configuration. The table transcribes the shared output;
+it does not claim a synchronized high-precision tracking measurement.
+
+Inverse kinematics follows directly:
+\[
+\theta=\operatorname{atan2}(y,x),\qquad
+d_r=\sqrt{x^2+y^2}-0.55,\qquad d_z=z_E-0.15.
+\]
+The radial workspace is $0.55\le r\le1.75$ m. Unreachable targets are rejected
+before commanding the joints. The README gives commands to reproduce the joint-state
+and \texttt{world}-to-\texttt{end\_effector} TF comparison.
+
+\section*{4. Goal-scoring controller}
+The controller reads ball pose and joint-state feedback. For ball position $B$
+and selected goal point $G$, it computes the unit direction
+$u=(G-B)/\|G-B\|$ and approaches $B-0.38u$ with the pusher raised. It then lowers
+the pusher and executes an accelerating straight strike using position commands.
+
+The nominal speed and acceleration are $v=1.9$ m/s and $a=12$ m/s$^2$.
+Under ideal tracking, first contact occurs after
+$0.38-(0.10+0.025)=0.255$ m of travel. With a $0.10$ m nominal follow-through,
+the reference ends at $L=0.355$ m:
+\[
+t_a=\frac{v}{a}=0.1583\ \mathrm{s},\qquad
+t_{\rm cut}=t_a+\frac{L-v^2/(2a)}{v}=0.2660\ \mathrm{s}.
+\]
+The tool lifts and retracts, allowing the ball to roll freely. A nominal
+first-order servo compensation $q_{\rm cmd}=q_d+\dot q_d/K$, with $K=10$ s$^{-1}$,
+reduces position-following lag. These are trajectory targets, not guaranteed
+ball speeds. The controller never directly changes the ball pose or applies a ball force.
+
+\newpage
+\section*{5. Bonus: relocate around the obstacle}
+The original environment samples $b_x\in[1,1.2]$ m and $b_y\in[-0.5,0.5]$ m.
+It places a static $0.6$ m box at $(b_x+0.7,b_y)$; this offset is inherited from
+the supplied package. The nearby box blocks direct shots toward the goal at
+$x=4$ m, so the robot first moves the ball sideways.
+
+For an axis-aligned box, a nominal intermediate point is
+\[
+S=(b_x,b_y+0.65\sigma),\qquad
+\sigma=\begin{cases}-1,&b_y\ge0,\\+1,&b_y<0.\end{cases}
+\]
+The planner checks both sides and alternative offsets, then selects a reachable,
+clear route. The nominal surface clearance past the box is
+$0.65-0.30-0.10=0.25$ m. Ball paths include radius and margin; conservative
+robot-link bounds are also checked along sampled joint motions.
+
+The robot approaches with the tool raised, moves the ball slowly to the side,
+waits for settling, recalculates the shot, strikes and parks. Obstacle pose is
+Gazebo ground truth, not camera/LiDAR perception. Planning is limited to the
+supplied single static box and front spawn region.
+
+Normal operation uses the supplied C++ reset algorithm; the bonus uses a separate
+Python reset manager. Its reset interval is 60 active simulation seconds plus
+service transition time. Build and launch commands are in the README.
+
+\section*{6. Validation}
+The student confirmed the final local checks and successful normal/bonus runs
+on 19 October 2026. The retained earlier bonus log documents two goals and a
+successful reset between them:
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+Spawn $(x,y)$, m & Result & Final ball $(x,y)$, m & Peak speed\\\midrule
+$(1.0,-0.5)$ & GOAL & $(4.1754,0.1161)$ & $1.78$ m/s\\
+$(1.2,-0.5)$ & GOAL & $(4.1628,0.1225)$ & $1.91$ m/s\\\bottomrule
+\end{tabular}
+\end{center}
+Peak speeds are estimated from pose messages. Additional successful checks are
+student-reported. Offline tests passed for 231 bonus spawn points, 2,079 normal
+shot plans, five synthetic cycles and reset handling. These approximate-physics
+tests are not counted as Gazebo successes.
+
+\section*{7. External code and AI use}
+\textbf{Course skeleton:} the supplied \texttt{rpbot.zip} provided the C++ ball
+environment nodes and ModelSpawner helper, launch files, example URDF, world and
+ball/goal/obstacle models. These were reused or adapted; the C++ implementation
+was reorganized into headers and source files for the coding guideline.
+
+\textbf{Installed dependencies:}
+\href{https://github.com/ros2/rclpy}{\texttt{rclpy}} and
+\href{https://github.com/ros2/rclcpp}{\texttt{rclcpp}} provide the ROS client APIs;
+\href{https://control.ros.org/jazzy/doc/gz_ros2_control/doc/index.html}{\texttt{gz\_ros2\_control}}
+and the
+\href{https://control.ros.org/jazzy/doc/ros2_controllers/position_controllers/doc/userdoc.html}{ROS 2 position controllers}
+provide joint actuation; the
+\href{https://github.com/gazebosim/ros_gz}{\texttt{ros\_gz} packages}
+provide ROS--Gazebo bridging and model services. These dependencies do not supply
+the task-specific scoring algorithm. The names link to official sources.
+
+\textbf{AI assistance for explanations and presentation.}
+ChatGPT (OpenAI) was used to help understand external code and library APIs,
+provide detailed explanations of their structure and functionality, assist with
+the report's formatting and layout, and identify and correct possible grammatical errors.
+\end{document}

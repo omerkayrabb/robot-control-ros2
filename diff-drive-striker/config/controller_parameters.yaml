@@ -1,0 +1,19 @@
+/turtlebot_striker:
+  controller_manager:
+    ros__parameters:
+      update_rate: 100
+
+      # Publish joint states ---------------------------------------
+      joint_state_broadcaster:
+        type: joint_state_broadcaster/JointStateBroadcaster
+
+      # Velocity Controller ----------------------------------------
+      wheel_velocity_controller:
+        type: velocity_controllers/JointGroupVelocityController
+
+  # commands are [left_wheel_joint, right_wheel_joint] in rad/s
+  wheel_velocity_controller:
+    ros__parameters:
+      joints:
+        - left_wheel_joint
+        - right_wheel_joint

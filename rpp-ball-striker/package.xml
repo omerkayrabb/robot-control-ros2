@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<package format="3">
+
+  <name>rpbot</name>
+  <version>0.2.1</version>
+  <description>Three-joint short RPP striker with feedback relocation for the EE451 single-obstacle bonus.</description>
+
+  <!-- Replace the inherited email placeholder before submission. -->
+  <maintainer email="your@email.com">Omer Kayra Bekar</maintainer>
+  <!-- The supplied course scaffold did not state a usable license. -->
+  <license>Unspecified in supplied course package</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>ros_gz_sim</depend>
+  <depend>ros_gz_bridge</depend>
+  <depend>ros_gz_interfaces</depend>
+  <depend>ament_index_cpp</depend>
+  <depend>gz_ros2_control</depend>
+  <depend>controller_manager</depend>
+  <depend>position_controllers</depend>
+  <depend>joint_state_broadcaster</depend>
+  <depend>robot_state_publisher</depend>
+  <depend>xacro</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+
+  <exec_depend>ros2controlcli</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>rosgraph_msgs</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+
+</package>

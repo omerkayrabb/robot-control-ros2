@@ -1,0 +1,32 @@
+/rpbot:
+  controller_manager:
+    ros__parameters:
+      update_rate: 100
+
+      # Publish joint states -----------------------------------
+      joint_state_broadcaster:
+        type: joint_state_broadcaster/JointStateBroadcaster
+
+      # Position Controllers ---------------------------------------
+      joint1_controller:
+        type: position_controllers/JointGroupPositionController
+      joint3_controller:
+        type: position_controllers/JointGroupPositionController
+      joint2_controller:
+        type: position_controllers/JointGroupPositionController
+
+  joint1_controller:
+    ros__parameters:
+      joints:
+        - base_to_link1
+
+  joint2_controller:
+    ros__parameters:
+      joints:
+        - link1_to_link2
+
+  # Controller 3 operates the new horizontal extension, in metres.
+  joint3_controller:
+    ros__parameters:
+      joints:
+        - radial_slide

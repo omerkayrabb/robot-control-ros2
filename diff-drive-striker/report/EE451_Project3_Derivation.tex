@@ -1,0 +1,81 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\pdfmapfile{+lm.map}
+\usepackage{hyperref}
+\title{EE451 Project 3\\Differential-Drive Inverse Velocity Kinematics}
+\author{\"Omer Kayra Bekar}
+\date{27 November 2026}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\maketitle
+\section{Purpose and assumptions}
+The task is to drive a differential-drive mobile robot so that it approaches a ball and pushes the ball toward a goal. The desired forward velocity $v$ and yaw rate $\omega$ must be converted into left and right wheel angular velocities. The model assumes planar motion, pure rolling without slip, a forward robot $x$-axis, and no instantaneous lateral motion. These assumptions are the wheel-rolling constraints discussed in the EE451 \emph{Mobile Robots} lectures.
+\section{Reference frames and robot velocity}
+Let the robot pose in the inertial frame be $\xi_I=[x\;y\;\theta]^T$. The planar velocity mapping is
+\begin{equation}
+ \begin{bmatrix}\dot{x}\\\dot{y}\\\dot{\theta}\end{bmatrix}
+ =\begin{bmatrix}\cos\theta&0\\\sin\theta&0\\0&1\end{bmatrix}
+ \begin{bmatrix}v\\\omega\end{bmatrix}.
+\end{equation}
+Thus $\dot{x}=v\cos\theta$, $\dot{y}=v\sin\theta$, $\dot{\theta}=\omega$. The lateral robot-frame speed is zero, consistent with the nonholonomic constraint $-\dot{x}\sin\theta+\dot{y}\cos\theta=0$.
+\section{Wheel rolling constraints and forward velocity kinematics}
+Let the wheel radius be $r$, the full left-to-right wheel separation be $L$, and the wheel angular speeds be $\dot\phi_R$ and $\dot\phi_L$. The wheels are located at lateral offsets $-L/2$ and $+L/2$ from the robot center. A positive yaw rate increases the forward velocity of the right wheel and decreases that of the left wheel:
+\begin{align}
+ r\dot\phi_R &= v+\frac{L}{2}\omega, \label{eq:right}\\
+ r\dot\phi_L &= v-\frac{L}{2}\omega. \label{eq:left}
+\end{align}
+Adding the two rolling equations gives
+\begin{equation} v=\frac{r}{2}(\dot\phi_R+\dot\phi_L).\end{equation}
+Subtracting the left rolling equation from the right one gives
+\begin{equation} \omega=\frac{r}{L}(\dot\phi_R-\dot\phi_L).\end{equation}
+The forward velocity mapping is therefore
+\begin{equation}
+ \begin{bmatrix}v\\\omega\end{bmatrix}=
+ \begin{bmatrix}r/2&r/2\\r/L&-r/L\end{bmatrix}
+ \begin{bmatrix}\dot\phi_R\\\dot\phi_L\end{bmatrix}.
+\end{equation}
+\section{Inverse velocity kinematics}
+I solve equations \eqref{eq:right}--\eqref{eq:left} for the two wheel angular velocities. Equivalently,
+\begin{equation}
+ \boxed{\begin{bmatrix}\dot\phi_R\\\dot\phi_L\end{bmatrix}=
+ \frac{1}{r}\begin{bmatrix}1&L/2\\1&-L/2\end{bmatrix}
+ \begin{bmatrix}v\\\omega\end{bmatrix}.}
+\end{equation}
+With the assignment values $r=0.036\,\mathrm{m}$ and $L=0.26\,\mathrm{m}$, the result is
+\begin{align}
+ \boxed{\dot\phi_R=\frac{v+0.13\omega}{0.036}},\qquad
+ \boxed{\dot\phi_L=\frac{v-0.13\omega}{0.036}}.
+\end{align}
+The two wheel speeds are measured in radians per second when $v$ is in meters per second and $\omega$ is in radians per second. The ROS wheel-command topic expects the order $[\dot\phi_L,\dot\phi_R]$; this ordering is different from the matrix convention above and is handled explicitly in code.
+\section{Basic verification}
+For straight motion with $v=0.12\,\mathrm{m/s}$ and $\omega=0$, both wheel speeds are $0.12/0.036\approx 3.333\,\mathrm{rad/s}$. For pure counterclockwise rotation with $v=0$ and $\omega=0.6\,\mathrm{rad/s}$, the right wheel speed is $+2.167\,\mathrm{rad/s}$ and the left is $-2.167\,\mathrm{rad/s}$. Equal wheel speeds lead to zero yaw rate; opposite wheel speeds lead to zero forward speed.
+\section{Application to the ball-striking task}
+The provided robot, ball, and goal poses are read directly from ROS topics. A point behind the ball along the line leading to the goal is defined as
+\begin{equation}
+ \mathbf p_a=\mathbf p_b-d\frac{\mathbf p_g-\mathbf p_b}{\|\mathbf p_g-\mathbf p_b\|}.
+\end{equation}
+For a target $\mathbf p_t$, the desired heading and wrapped heading error are
+\begin{equation}
+ \theta_d=\operatorname{atan2}(y_t-y_r,x_t-x_r),\qquad
+ e_\theta=\operatorname{atan2}(\sin(\theta_d-\theta_r),\cos(\theta_d-\theta_r)).
+\end{equation}
+The implementation converts the heading error to a bounded angular speed and uses a bounded forward speed. With a large heading difference, it rotates before moving forward. Once it reaches the rear of the ball, it turns toward the goal and advances while updating its direction. The logic is a simple application-specific control rule, not a new robot kinematics model. All actual wheel commands are produced by the inverse velocity equations derived above.
+\section{Simulation observations and limitations}
+I built and ran the controller in Gazebo. In the runs I observed, the robot approached the point behind the ball, aligned toward the goal, and pushed the ball into the goal. After the ball respawned at a new position, the robot approached it and scored again.
+
+I observed repeated stop-turn-move corrections and small changes in the ball direction during contact. These corrections are consistent with the transitions between approach, alignment and pushing, and did not prevent goal completion in the observed runs. I did not record a numerical success rate or completion-time benchmark, so these observations do not establish performance for every possible initial condition.
+
+The pure-rolling equations neglect slip, collisions and wheel dynamics. I therefore update the ball position continuously during contact. The controller commands zero wheel speeds when required pose data are stale and returns to approach after detecting a large ball-position jump. The direct approach to the target does not include obstacle avoidance or a global path planner.
+\section{AI assistance disclosure}
+I used AI assistance to discuss differential-drive kinematics, work through implementation questions, and review parts of the code and documentation. I also worked through the project details myself and tested the controller in Gazebo, including its behavior after the ball respawned. The simulation observations reported here are based on my own runs.
+\section{References}
+\begin{enumerate}
+\item H. I. Bozma, \emph{EE451 -- Mobile Robots}, lecture slides, 10 November 2026, especially differential-drive, rolling constraints and local/global velocity sections.
+\item H. I. Bozma, \emph{EE451 -- Velocity Kinematics}, lecture slides, 10 November 2026.
+\item H. I. Bozma, \emph{EE451 -- Coordinate Transformations}, lecture slides, 12 October 2026.
+\item \emph{EE451 Project 3}, assignment brief, 20 November 2026.
+\end{enumerate}
+\end{document}
